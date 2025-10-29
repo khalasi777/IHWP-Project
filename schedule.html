@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Schedule - IHWP</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .schedule-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            margin: 20px auto;
+        }
+        .time-slot {
+            display: flex;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            background: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%);
+            transition: all 0.3s;
+        }
+        .time-slot:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .time {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2563eb;
+            min-width: 100px;
+            margin-right: 20px;
+        }
+        .activity {
+            flex: 1;
+        }
+        .activity-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        .activity-description {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .schedule-category {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .schedule-category:last-child {
+            border-bottom: none;
+        }
+        .category-icon {
+            font-size: 32px;
+            margin-right: 15px;
+        }
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .reminder-card {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        .reminder-card h4 {
+            margin-bottom: 10px;
+        }
+        .reminder-list {
+            list-style: none;
+            padding: 0;
+        }
+        .reminder-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .reminder-list li:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="schedule-container">
+            <div class="section-header">
+                <h1>📅 Daily Schedule</h1>
+                <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">← Back to Dashboard</button>
+            </div>
+
+            <div id="schedule-content">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const doshaData = JSON.parse(localStorage.getItem('dosha_' + user.id));
+            if (!doshaData) {
+                document.getElementById('schedule-content').innerHTML = 
+                    '<p>Please complete your Prakruti assessment first to get a personalized daily schedule.</p>' +
+                    '<button class="btn btn-primary" onclick="window.location.href=\'dashboard.html\'">Take Assessment</button>';
+                return;
+            }
+
+            displaySchedule(doshaData.primary);
+        });
+
+        function displaySchedule(dosha) {
+            const schedules = {
+                vata: {
+                    morning: [
+                        { time: '5:30 AM', title: 'Wake Up', desc: 'Wake up naturally, avoid alarm when possible' },
+                        { time: '6:00 AM', title: 'Oil Massage (Abhyanga)', desc: 'Self-massage with warm sesame or almond oil for 10-15 minutes' },
+                        { time: '6:15 AM', title: 'Warm Shower', desc: 'Cleanse body, use gentle, warming products' },
+                        { time: '6:30 AM', title: 'Meditation & Breathing', desc: '15 minutes of grounding meditation (Sitali breath, mindfulness)' },
+                        { time: '7:00 AM', title: 'Gentle Yoga Practice', desc: 'Grounding asanas: standing poses, tree pose, child\'s pose' },
+                        { time: '8:00 AM', title: 'Breakfast', desc: 'Warm, moist, nourishing foods (cooked grains, warm milk, fruits)' },
+                        { time: '9:00 AM', title: 'Begin Daily Activities', desc: 'Work or study in calm, organized environment' }
+                    ],
+                    afternoon: [
+                        { time: '12:30 PM', title: 'Lunch', desc: 'Largest meal of the day, warm and cooked, include healthy fats' },
+                        { time: '1:30 PM', title: 'Short Rest', desc: '15-20 minute rest or light activity, avoid napping' },
+                        { time: '2:00 PM', title: 'Continue Activities', desc: 'Focus on creative or analytical tasks' },
+                        { time: '5:00 PM', title: 'Light Snack', desc: 'Warm herbal tea, nuts, or fruits' }
+                    ],
+                    evening: [
+                        { time: '6:00 PM', title: 'Wind Down Activities', desc: 'Light stretching, reading, calming activities' },
+                        { time: '7:00 PM', title: 'Light Dinner', desc: 'Warm, easy to digest foods (soups, stews)' },
+                        { time: '8:00 PM', title: 'Relaxation', desc: 'Calming activities: warm bath, gentle music, oil foot massage' },
+                        { time: '9:00 PM', title: 'Prepare for Sleep', desc: 'Dim lights, gentle stretching, meditation' },
+                        { time: '10:00 PM', title: 'Sleep', desc: 'Aim for 7-8 hours of restful sleep' }
+                    ],
+                    reminders: [
+                        'Drink warm water throughout the day',
+                        'Eat meals at regular times',
+                        'Take breaks every 90 minutes',
+                        'Practice breathing exercises when feeling anxious',
+                        'Keep body warm, especially in cold weather'
+                    ]
+                },
+                pitta: {
+                    morning: [
+                        { time: '5:30 AM', title: 'Wake Up', desc: 'Early morning rise during cooler hours' },
+                        { time: '6:00 AM', title: 'Cooling Oil Massage', desc: 'Light coconut or sunflower oil massage' },
+                        { time: '6:15 AM', title: 'Cool or Lukewarm Shower', desc: 'Aim for cooler water to balance heat' },
+                        { time: '6:30 AM', title: 'Meditation & Cooling Breath', desc: 'Sheetali and Sheetkari pranayama (cooling breaths)' },
+                        { time: '7:00 AM', title: 'Yoga Practice', desc: 'Cooling yoga: forward folds, twists, moon salutations' },
+                        { time: '8:00 AM', title: 'Breakfast', desc: 'Cool foods: fresh fruits, cereals, avoid spicy or hot foods' },
+                        { time: '9:00 AM', title: 'Begin Daily Activities', desc: 'Tackle most important tasks during morning hours' }
+                    ],
+                    afternoon: [
+                        { time: '12:00 PM', title: 'Lunch', desc: 'Cool or room temperature foods, include raw vegetables' },
+                        { time: '1:00 PM', title: 'Rest or Light Activity', desc: 'Avoid strenuous work in peak heat hours' },
+                        { time: '2:00 PM', title: 'Continue Activities', desc: 'Take regular breaks to stay cool and hydrated' },
+                        { time: '4:00 PM', title: 'Hydration Break', desc: 'Drink plenty of cool water, coconut water' }
+                    ],
+                    evening: [
+                        { time: '6:00 PM', title: 'Evening Exercise', desc: 'Cooling activities: swimming, evening walk' },
+                        { time: '7:00 PM', title: 'Dinner', desc: 'Light dinner, avoid heavy or spicy foods' },
+                        { time: '8:00 PM', title: 'Relaxation Time', desc: 'Gentle stretching, cool shower if needed' },
+                        { time: '9:30 PM', title: 'Prepare for Sleep', desc: 'Dim lights, read, meditation' },
+                        { time: '10:30 PM', title: 'Sleep', desc: '7-8 hours of quality sleep' }
+                    ],
+                    reminders: [
+                        'Stay hydrated with cool liquids throughout the day',
+                        'Avoid midday sun exposure (10 AM - 2 PM)',
+                        'Take regular breaks to manage intensity',
+                        'Practice Sheetali breathing when feeling heated',
+                        'Avoid eating late at night'
+                    ]
+                },
+                kapha: {
+                    morning: [
+                        { time: '5:30 AM', title: 'Wake Up Early', desc: 'Rise before 6 AM for optimal energy' },
+                        { time: '6:00 AM', title: 'Dry Brushing or Light Massage', desc: 'Stimulate circulation with dry brush or light oil massage' },
+                        { time: '6:15 AM', title: 'Warm Shower', desc: 'Energetic shower to wake up and stimulate' },
+                        { time: '6:30 AM', title: 'Energizing Pranayama', desc: 'Bhastrika (bellows breath), Kapalabhati (skull shining)' },
+                        { time: '7:00 AM', title: 'Vigorous Yoga Practice', desc: 'Dynamic sequences: sun salutations, standing poses, vigorous flows' },
+                        { time: '7:30 AM', title: 'Breakfast', desc: 'Light breakfast: ginger tea, spicy foods, avoid heavy or cold foods' },
+                        { time: '8:00 AM', title: 'Begin Daily Activities', desc: 'Tackle demanding tasks early when energy is highest' }
+                    ],
+                    afternoon: [
+                        { time: '12:00 PM', title: 'Main Meal - Lunch', desc: 'Largest meal at midday, warm and spiced' },
+                        { time: '1:00 PM', title: 'Stay Active', desc: 'Light walk or movement after lunch, no napping' },
+                        { time: '2:00 PM', title: 'Continue Work', desc: 'Maintain activity level, stay engaged' },
+                        { time: '4:00 PM', title: 'Energizing Snack', desc: 'Light, spicy snack or warm tea (ginger, black)' }
+                    ],
+                    evening: [
+                        { time: '6:00 PM', title: 'Evening Exercise', desc: 'Active exercise: running, dancing, or vigorous yoga' },
+                        { time: '7:00 PM', title: 'Light Dinner', desc: 'Early, light dinner, mostly vegetables and grains' },
+                        { time: '8:00 PM', title: 'Relaxation', desc: 'Gentle activities, avoid heavy mental work' },
+                        { time: '9:30 PM', title: 'Prepare for Sleep', desc: 'Dim lights, light stretching, avoid heavy meals' },
+                        { time: '10:30 PM', title: 'Sleep', desc: '7-8 hours of sleep, avoid oversleeping' }
+                    ],
+                    reminders: [
+                        'Wake up before 6 AM for best energy',
+                        'Keep active throughout the day',
+                        'Eat lunch as main meal, keep dinner light',
+                        'Drink warm beverages throughout day',
+                        'Avoid day time naps',
+                        'Exercise vigorously in morning'
+                    ]
+                }
+            };
+
+            const schedule = schedules[dosha];
+            
+            let html = `
+                <div class="dosha-badge ${dosha}-badge" style="margin-bottom: 30px;">Personalized Schedule for ${dosha.toUpperCase()} Dosha</div>
+                
+                <div class="schedule-category">
+                    <div class="category-header">
+                        <span class="category-icon">🌅</span>
+                        <h2>Morning Routine</h2>
+                    </div>
+                    ${schedule.morning.map(item => `
+                        <div class="time-slot">
+                            <div class="time">${item.time}</div>
+                            <div class="activity">
+                                <div class="activity-title">${item.title}</div>
+                                <div class="activity-description">${item.desc}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="schedule-category">
+                    <div class="category-header">
+                        <span class="category-icon">🌞</span>
+                        <h2>Afternoon Routine</h2>
+                    </div>
+                    ${schedule.afternoon.map(item => `
+                        <div class="time-slot">
+                            <div class="time">${item.time}</div>
+                            <div class="activity">
+                                <div class="activity-title">${item.title}</div>
+                                <div class="activity-description">${item.desc}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="schedule-category">
+                    <div class="category-header">
+                        <span class="category-icon">🌙</span>
+                        <h2>Evening Routine</h2>
+                    </div>
+                    ${schedule.evening.map(item => `
+                        <div class="time-slot">
+                            <div class="time">${item.time}</div>
+                            <div class="activity">
+                                <div class="activity-title">${item.title}</div>
+                                <div class="activity-description">${item.desc}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="reminder-card">
+                    <h4>⚠️ Important Reminders</h4>
+                    <ul class="reminder-list">
+                        ${schedule.reminders.map(reminder => `<li>✓ ${reminder}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="printSchedule()">Print Schedule</button>
+                    <button class="btn btn-primary" onclick="exportSchedule()" style="margin-left: 10px;">Save as PDF</button>
+                </div>
+            `;
+
+            document.getElementById('schedule-content').innerHTML = html;
+        }
+
+        function printSchedule() {
+            window.print();
+        }
+
+        function exportSchedule() {
+            alert('PDF export feature - You can use browser print to save as PDF!');
+        }
+    </script>
+</body>
+</html>
+
+

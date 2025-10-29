@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Diet Chart - IHWP</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .diet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .meal-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .meal-card h4 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+        .meal-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid white;
+        }
+        .diet-category {
+            margin-bottom: 40px;
+        }
+        .dosha-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .vata-badge { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+        .pitta-badge { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .kapha-badge { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .diet-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .diet-table th, .diet-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .diet-table th {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="assessment-container">
+            <div class="section-header">
+                <h1>🍽️ Personalized Diet Chart</h1>
+                <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">← Back to Dashboard</button>
+            </div>
+
+            <div id="diet-content">
+                <div class="diet-category">
+                    <h2>Your Dosha Type</h2>
+                    <div id="dosha-badge"></div>
+                </div>
+
+                <div class="diet-category">
+                    <h2>📋 Physical Health Diet Chart</h2>
+                    <div id="physical-diet"></div>
+                </div>
+
+                <div class="diet-category">
+                    <h2>🧠 Mental Health Diet Chart</h2>
+                    <div id="mental-diet"></div>
+                </div>
+
+                <div class="diet-category">
+                    <h2>⚠️ Foods to Avoid</h2>
+                    <div id="avoid-foods"></div>
+                </div>
+
+                <div class="diet-category">
+                    <h2>💡 Dietary Tips</h2>
+                    <div id="diet-tips"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const doshaData = JSON.parse(localStorage.getItem('dosha_' + user.id));
+            if (!doshaData) {
+                document.getElementById('diet-content').innerHTML = 
+                    '<p>Please complete your Prakruti assessment first to get personalized diet recommendations.</p>' +
+                    '<button class="btn btn-primary" onclick="window.location.href=\'dashboard.html\'">Take Assessment</button>';
+                return;
+            }
+
+            displayDietChart(doshaData.primary);
+        });
+
+        function displayDietChart(dosha) {
+            // Display Dosha badge
+            const doshaColors = {
+                vata: 'Vata',
+                pitta: 'Pitta',
+                kapha: 'Kapha'
+            };
+            document.getElementById('dosha-badge').innerHTML = 
+                `<div class="dosha-badge ${dosha}-badge">Primary Dosha: ${doshaColors[dosha].toUpperCase()}</div>`;
+
+            // Display Physical Health Diet
+            document.getElementById('physical-diet').innerHTML = getPhysicalDiet(dosha);
+            
+            // Display Mental Health Diet
+            document.getElementById('mental-diet').innerHTML = getMentalDiet(dosha);
+            
+            // Display Foods to Avoid
+            document.getElementById('avoid-foods').innerHTML = getAvoidFoods(dosha);
+            
+            // Display Dietary Tips
+            document.getElementById('diet-tips').innerHTML = getDietTips(dosha);
+        }
+
+        function getPhysicalDiet(dosha) {
+            const diets = {
+                vata: `
+                    <div class="meal-card">
+                        <h4>🌅 Breakfast (8:00 AM)</h4>
+                        <div class="meal-item">Warm oatmeal with ghee</div>
+                        <div class="meal-item">Stewed fruits (apples, pears)</div>
+                        <div class="meal-item">Whole grain toast with almond butter</div>
+                        <div class="meal-item">Warm herbal tea</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🌞 Lunch (12:30 PM)</h4>
+                        <div class="meal-item">Cooked vegetables (root vegetables)</div>
+                        <div class="meal-item">Rice or quinoa</div>
+                        <div class="meal-item">Moist soups and stews</div>
+                        <div class="meal-item">Ghee or olive oil for moistness</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🌙 Dinner (7:00 PM)</h4>
+                        <div class="meal-item">Warm, cooked, oily foods</div>
+                        <div class="meal-item">Grounding grains</div>
+                        <div class="meal-item">Well-cooked legumes</div>
+                        <div class="meal-item">Nourishing soups</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🫖 Snacks & Beverages</h4>
+                        <div class="meal-item">Warm drinks throughout the day</div>
+                        <div class="meal-item">Nuts and seeds (soaked)</div>
+                        <div class="meal-item">Dried fruits (dates, figs)</div>
+                        <div class="meal-item">Herbal teas</div>
+                    </div>
+                `,
+                pitta: `
+                    <div class="meal-card">
+                        <h4>🌅 Breakfast (7:00 AM)</h4>
+                        <div class="meal-item">Cool cereals (rice, barley)</div>
+                        <div class="meal-item">Fresh fruits (sweet varieties)</div>
+                        <div class="meal-item">Cooling herbs (mint, cilantro)</div>
+                        <div class="meal-item">Cold or room temperature water</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🌞 Lunch (12:00 PM)</h4>
+                        <div class="meal-item">Raw vegetables (salads)</div>
+                        <div class="meal-item">Cool, sweet foods</div>
+                        <div class="meal-item">Legumes (mung beans)</div>
+                        <div class="meal-item">Sweet, bitter, astringent tastes</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🌙 Dinner (6:30 PM)</h4>
+                        <div class="meal-item">Light, cool meals</div>
+                        <div class="meal-item">Cooked grains</div>
+                        <div class="meal-item">Fresh vegetables</div>
+                        <div class="meal-item">Cool drinks</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🫖 Snacks & Beverages</h4>
+                        <div class="meal-item">Fresh fruit juices</div>
+                        <div class="meal-item">Coconut water</div>
+                        <div class="meal-item">Cool, sweet herbal teas</div>
+                        <div class="meal-item">Avoid caffeine</div>
+                    </div>
+                `,
+                kapha: `
+                    <div class="meal-card">
+                        <h4>🌅 Breakfast (6:00 AM)</h4>
+                        <div class="meal-item">Light, dry breakfast</div>
+                        <div class="meal-item">Bitter, pungent, astringent foods</div>
+                        <div class="meal-item">Warm, dry cereals</div>
+                        <div class="meal-item">Hot ginger or black tea</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🌞 Lunch (12:00 PM)</h4>
+                        <div class="meal-item">Light, warm meals</div>
+                        <div class="meal-item">Steamed vegetables</div>
+                        <div class="meal-item">Legumes (spiced)</div>
+                        <div class="meal-item">Warm, light soups</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🌙 Dinner (5:30 PM - Early)</h4>
+                        <div class="meal-item">Light dinner (early)</div>
+                        <div class="meal-item">Steamed or roasted vegetables</div>
+                        <div class="meal-item">Small portions</div>
+                        <div class="meal-item">Warm, light, spicy foods</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>🫖 Snacks & Beverages</h4>
+                        <div class="meal-item">Ginger tea</div>
+                        <div class="meal-item">Honey and lemon water</div>
+                        <div class="meal-item">Warm beverages</div>
+                        <div class="meal-item">Avoid heavy, cold drinks</div>
+                    </div>
+                `
+            };
+            return '<div class="diet-grid">' + diets[dosha] + '</div>';
+        }
+
+        function getMentalDiet(dosha) {
+            const mentalDiets = {
+                vata: `
+                    <div class="meal-card">
+                        <h4>🧠 Brain-Boosting Foods</h4>
+                        <div class="meal-item">Walnuts (Omega-3)</div>
+                        <div class="meal-item">Almonds (Vitamin E)</div>
+                        <div class="meal-item">Dark chocolate (antioxidants)</div>
+                        <div class="meal-item">Berries (memory support)</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>💆 Calming Foods</h4>
+                        <div class="meal-item">Chamomile tea</div>
+                        <div class="meal-item">Warm milk with honey</div>
+                        <div class="meal-item">Avocado (serotonin)</div>
+                        <div class="meal-item">Sweet potatoes (B-complex)</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>⭐ Mood-Enhancing Foods</h4>
+                        <div class="meal-item">Quinoa (tryptophan)</div>
+                        <div class="meal-item">Spinach (magnesium)</div>
+                        <div class="meal-item">Bananas (dopamine)</div>
+                        <div class="meal-item">Whole grains (serotonin)</div>
+                    </div>
+                `,
+                pitta: `
+                    <div class="meal-card">
+                        <h4>🧠 Brain-Boosting Foods</h4>
+                        <div class="meal-item">Avocado (healthy fats)</div>
+                        <div class="meal-item">Blueberries (antioxidants)</div>
+                        <div class="meal-item">Broccoli (choline)</div>
+                        <div class="meal-item">Salmon (Omega-3)</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>💆 Calming Foods</h4>
+                        <div class="meal-item">Cool cucumber (hydrating)</div>
+                        <div class="meal-item">Mint tea</div>
+                        <div class="meal-item">Coconut water</div>
+                        <div class="meal-item">Melons (cooling)</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>⭐ Mood-Enhancing Foods</h4>
+                        <div class="meal-item">Sweet fruits (mangoes)</div>
+                        <div class="meal-item">Leafy greens (iron)</div>
+                        <div class="meal-item">Fresh juices</div>
+                        <div class="meal-item">Herbal teas</div>
+                    </div>
+                `,
+                kapha: `
+                    <div class="meal-card">
+                        <h4>🧠 Brain-Boosting Foods</h4>
+                        <div class="meal-item">Green tea (cognition)</div>
+                        <div class="meal-item">Turmeric (anti-inflammatory)</div>
+                        <div class="meal-item">Olive oil (healthy fats)</div>
+                        <div class="meal-item">Pumpkin seeds (zinc)</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>💆 Calming Foods</h4>
+                        <div class="meal-item">Ginger tea (circulation)</div>
+                        <div class="meal-item">Spicy foods (metabolism)</div>
+                        <div class="meal-item">Light broths</div>
+                        <div class="meal-item">Warm teas</div>
+                    </div>
+                    <div class="meal-card">
+                        <h4>⭐ Mood-Enhancing Foods</h4>
+                        <div class="meal-item">Chili peppers (endorphins)</div>
+                        <div class="meal-item">Dark leafy greens</div>
+                        <div class="meal-item">Citrus fruits (vitamin C)</div>
+                        <div class="meal-item">Fermented foods (probiotics)</div>
+                    </div>
+                `
+            };
+            return '<div class="diet-grid">' + mentalDiets[dosha] + '</div>';
+        }
+
+        function getAvoidFoods(dosha) {
+            const avoidLists = {
+                vata: `
+                    <div class="meal-card">
+                        <h4>❌ Avoid These Foods</h4>
+                        <div class="meal-item">Raw vegetables and salads</div>
+                        <div class="meal-item">Cold and frozen foods</div>
+                        <div class="meal-item">Dry and rough foods</div>
+                        <div class="meal-item">Excessive caffeine</div>
+                        <div class="meal-item">Carbonated drinks</div>
+                        <div class="meal-item">Dry toast without spreads</div>
+                    </div>
+                `,
+                pitta: `
+                    <div class="meal-card">
+                        <h4>❌ Avoid These Foods</h4>
+                        <div class="meal-item">Spicy, hot foods</div>
+                        <div class="meal-item">Sour foods (yogurt, tomatoes)</div>
+                        <div class="meal-item">Excessive alcohol</div>
+                        <div class="meal-item">Red meat</div>
+                        <div class="meal-item">Caffeine and chocolate</div>
+                        <div class="meal-item">Processed foods</div>
+                    </div>
+                `,
+                kapha: `
+                    <div class="meal-card">
+                        <h4>❌ Avoid These Foods</h4>
+                        <div class="meal-item">Heavy, oily foods</div>
+                        <div class="meal-item">Excessive sweets</div>
+                        <div class="meal-item">Dairy products</div>
+                        <div class="meal-item">Cold drinks and ice cream</div>
+                        <div class="meal-item">Processed foods</div>
+                        <div class="meal-item">Excessive salt</div>
+                    </div>
+                `
+            };
+            return '<div class="diet-grid">' + avoidLists[dosha] + '</div>';
+        }
+
+        function getDietTips(dosha) {
+            const tips = {
+                vata: [
+                    'Eat warm, moist, and oily foods regularly',
+                    'Maintain regular meal times (breakfast, lunch, dinner)',
+                    'Include healthy fats (ghee, olive oil) in meals',
+                    'Drink warm beverages throughout the day',
+                    'Chew food thoroughly for better digestion',
+                    'Eat in a calm, relaxing environment',
+                    'Include spices like ginger, cardamom, and cinnamon'
+                ],
+                pitta: [
+                    'Eat cool or room temperature foods',
+                    'Avoid skipping meals to prevent irritability',
+                    'Include sweet, bitter, and astringent tastes',
+                    'Drink plenty of cool, non-caffeinated beverages',
+                    'Eat mindfully and avoid rushing meals',
+                    'Include cooling herbs (mint, cilantro, parsley)',
+                    'Avoid spicy and fried foods'
+                ],
+                kapha: [
+                    'Eat light, warm, and spicy foods',
+                    'Skip snacking between meals',
+                    'Eat your largest meal at midday',
+                    'Include bitter, pungent, and astringent tastes',
+                    'Drink warm beverages (ginger tea)',
+                    'Eat only when genuinely hungry',
+                    'Engage in light activity after meals'
+                ]
+            };
+            
+            return '<div class="meal-card"><ul style="list-style: none; padding: 0;">' + 
+                tips[dosha].map(tip => 
+                    `<li style="padding: 10px; margin: 8px 0; background: rgba(255, 255, 255, 0.1); border-radius: 8px;">✓ ${tip}</li>`
+                ).join('') + '</ul></div>';
+        }
+    </script>
+</body>
+</html>
+
+

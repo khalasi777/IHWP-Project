@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoga Routine & Exercises - IHWP</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .yoga-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .yoga-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        .yoga-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        .pose-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .pose-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        .pose-steps {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .pose-steps ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        .pose-steps li {
+            margin-bottom: 10px;
+        }
+        .benefits {
+            background: #eff6ff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #2563eb;
+        }
+        .benefits h5 {
+            margin-bottom: 5px;
+            color: #2563eb;
+        }
+        .duration {
+            display: inline-block;
+            padding: 5px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .routine-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .routine-section h3 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .routine-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+        .routine-time {
+            font-weight: 600;
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="assessment-container">
+            <div class="section-header">
+                <h1>🧘 Yoga Routine & Exercises</h1>
+                <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">← Back to Dashboard</button>
+            </div>
+
+            <div id="yoga-content">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const doshaData = JSON.parse(localStorage.getItem('dosha_' + user.id));
+            if (!doshaData) {
+                document.getElementById('yoga-content').innerHTML = 
+                    '<p>Please complete your Prakruti assessment first to get personalized yoga recommendations.</p>' +
+                    '<button class="btn btn-primary" onclick="window.location.href=\'dashboard.html\'">Take Assessment</button>';
+                return;
+            }
+
+            displayYogaRoutine(doshaData.primary);
+        });
+
+        function displayYogaRoutine(dosha) {
+            const routines = getYogaRoutine(dosha);
+            document.getElementById('yoga-content').innerHTML = routines;
+        }
+
+        function getYogaRoutine(dosha) {
+            const routines = {
+                vata: {
+                    title: 'Grounding & Stabilizing Practice',
+                    description: 'Slow, grounding poses to calm your nervous system and build stability',
+                    dailyRoutine: `
+                        <div class="routine-section">
+                            <h3>🌅 Morning Routine (20-30 minutes)</h3>
+                            <div class="routine-item">
+                                <span>Warm-up & Pranayama</span>
+                                <span class="routine-time">5 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Mountain Pose (Tadasana)</span>
+                                <span class="routine-time">3 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Tree Pose (Vrksasana)</span>
+                                <span class="routine-time">2 min each side</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Warrior I & II</span>
+                                <span class="routine-time">3 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Child's Pose (Balasana)</span>
+                                <span class="routine-time">5 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Savasana & Meditation</span>
+                                <span class="routine-time">10 min</span>
+                            </div>
+                        </div>
+                    `,
+                    poses: [
+                        {
+                            icon: '🏔️',
+                            name: 'Mountain Pose (Tadasana)',
+                            steps: [
+                                'Stand with feet hip-width apart',
+                                'Press your feet firmly into the ground',
+                                'Engage your thighs and draw them upward',
+                                'Lift your chest and roll your shoulders back',
+                                'Feel the crown of your head lengthening toward the ceiling',
+                                'Hold for 1-2 minutes'
+                            ],
+                            benefits: 'Improves posture, reduces anxiety, builds groundedness',
+                            duration: 'Hold 1-2 minutes'
+                        },
+                        {
+                            icon: '🌳',
+                            name: 'Tree Pose (Vrksasana)',
+                            steps: [
+                                'Start in Mountain Pose',
+                                'Shift weight onto your left foot',
+                                'Place right foot on inside of left leg',
+                                'Press right foot into left leg and left leg into right foot',
+                                'Bring palms together at heart center',
+                                'Focus on a point in front of you',
+                                'Hold for 1 minute, switch sides'
+                            ],
+                            benefits: 'Improves balance, concentration, and grounding',
+                            duration: 'Hold 1 minute each side'
+                        },
+                        {
+                            icon: '🧘',
+                            name: 'Child\'s Pose (Balasana)',
+                            steps: [
+                                'Kneel on the floor',
+                                'Sit back on your heels',
+                                'Fold forward, resting forehead on mat',
+                                'Arms can extend forward or rest alongside body',
+                                'Breathe deeply and relax completely',
+                                'Hold for 3-5 minutes'
+                            ],
+                            benefits: 'Calms nervous system, relieves stress, deeply grounding',
+                            duration: 'Hold 3-5 minutes'
+                        },
+                        {
+                            icon: '⚖️',
+                            name: 'Warrior I (Virabhadrasana I)',
+                            steps: [
+                                'Step one foot back into lunge position',
+                                'Front knee directly over ankle',
+                                'Back leg straight, pressing back heel into floor',
+                                'Square your hips forward',
+                                'Raise arms overhead, palms facing each other',
+                                'Hold for 30 seconds to 1 minute'
+                            ],
+                            benefits: 'Builds strength, stability, and focus',
+                            duration: 'Hold 30s-1min each side'
+                        }
+                    ]
+                },
+                pitta: {
+                    title: 'Cooling & Balancing Practice',
+                    description: 'Cooling, calming poses to balance fire and reduce intensity',
+                    dailyRoutine: `
+                        <div class="routine-section">
+                            <h3>🌅 Morning or Evening Practice (30 minutes)</h3>
+                            <div class="routine-item">
+                                <span>Cooling Breath (Sitali Pranayama)</span>
+                                <span class="routine-time">5 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Moon Salutations</span>
+                                <span class="routine-time">10 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Forward Folds</span>
+                                <span class="routine-time">5 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Twisting Poses</span>
+                                <span class="routine-time">5 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Supine Twists</span>
+                                <span class="routine-time">5 min</span>
+                            </div>
+                        </div>
+                    `,
+                    poses: [
+                        {
+                            icon: '🌙',
+                            name: 'Seated Forward Fold (Paschimottanasana)',
+                            steps: [
+                                'Sit with legs extended forward',
+                                'Inhale, lengthen spine',
+                                'Exhale, fold forward from hips',
+                                'Reach hands toward feet',
+                                'Keep spine long, don\'t round back',
+                                'Hold for 1-2 minutes'
+                            ],
+                            benefits: 'Calms mind, cools body, reduces irritability',
+                            duration: 'Hold 1-2 minutes'
+                        },
+                        {
+                            icon: '🔄',
+                            name: 'Supine Twist (Supta Matsyendrasana)',
+                            steps: [
+                                'Lie on your back, knees bent',
+                                'Drop knees to the right side',
+                                'Extend arms in T-position',
+                                'Turn head to opposite side',
+                                'Breathe deeply and relax',
+                                'Hold 1 minute, switch sides'
+                            ],
+                            benefits: 'Detoxifies, calms nervous system, releases tension',
+                            duration: 'Hold 1 minute each side'
+                        },
+                        {
+                            icon: '🧘',
+                            name: 'Fish Pose (Matsyasana)',
+                            steps: [
+                                'Lie on your back',
+                                'Lift chest, arching gently',
+                                'Place palms under hips',
+                                'Elbows close to body',
+                                'Breathe deeply',
+                                'Hold for 1 minute'
+                            ],
+                            benefits: 'Opens heart, stimulates thyroid, cooling',
+                            duration: 'Hold 1 minute'
+                        }
+                    ]
+                },
+                kapha: {
+                    title: 'Energizing & Stimulating Practice',
+                    description: 'Vigorous, dynamic sequences to stimulate metabolism and increase energy',
+                    dailyRoutine: `
+                        <div class="routine-section">
+                            <h3>🌅 Morning Practice (45 minutes)</h3>
+                            <div class="routine-item">
+                                <span>Sun Salutations (Surya Namaskar)</span>
+                                <span class="routine-time">15 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Standing Poses Flow</span>
+                                <span class="routine-time">15 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Core Strengthening</span>
+                                <span class="routine-time">10 min</span>
+                            </div>
+                            <div class="routine-item">
+                                <span>Backbends & Inversions</span>
+                                <span class="routine-time">5 min</span>
+                            </div>
+                        </div>
+                    `,
+                    poses: [
+                        {
+                            icon: '☀️',
+                            name: 'Sun Salutation (Surya Namaskar)',
+                            steps: [
+                                'Start in Mountain Pose',
+                                'Arms reach up (inhale)',
+                                'Forward Fold (exhale)',
+                                'Lunge forward (inhale)',
+                                'Plank pose (hold)',
+                                'Chaturanga or knees down',
+                                'Upward Dog or Cobra',
+                                'Downward Dog (hold 5 breaths)',
+                                'Step forward, return to fold',
+                                'Inhale to standing, exhale to center',
+                                'Repeat 5-10 rounds'
+                            ],
+                            benefits: 'Builds heat, improves circulation, energizes',
+                            duration: '5-10 rounds'
+                        },
+                        {
+                            icon: '🏋️',
+                            name: 'Warrior III (Virabhadrasana III)',
+                            steps: [
+                                'Start in Warrior I',
+                                'Shift weight onto front foot',
+                                'Lift back leg up, parallel to floor',
+                                'Torso comes forward, arm extends back',
+                                'Body forms one line',
+                                'Hold for 30 seconds to 1 minute'
+                            ],
+                            benefits: 'Builds strength, improves balance, activates core',
+                            duration: 'Hold 30s-1min each side'
+                        },
+                        {
+                            icon: '💪',
+                            name: 'Boat Pose (Navasana)',
+                            steps: [
+                                'Sit with knees bent, feet on floor',
+                                'Lean back slightly',
+                                'Lift feet off ground',
+                                'Extend legs up to 45 degrees',
+                                'Arms parallel to floor',
+                                'Engage core muscles',
+                                'Hold for 30 seconds to 1 minute'
+                            ],
+                            benefits: 'Strengthens core, improves digestion, builds determination',
+                            duration: 'Hold 30s-1min'
+                        }
+                    ]
+                }
+            };
+
+            const routine = routines[dosha];
+            let html = `
+                <div class="dosha-badge ${dosha}-badge" style="margin-bottom: 30px;">For ${dosha.toUpperCase()} Dosha</div>
+                <h2 class="section-title">${routine.title}</h2>
+                <p style="margin-bottom: 30px; color: #6b7280; font-size: 16px;">${routine.description}</p>
+                
+                ${routine.dailyRoutine}
+                
+                <h2 class="section-title">🧘 Key Poses for Your Dosha</h2>
+                <div class="yoga-grid">
+            `;
+
+            routine.poses.forEach(pose => {
+                html += `
+                    <div class="yoga-card">
+                        <div class="pose-icon">${pose.icon}</div>
+                        <div class="pose-title">${pose.name}</div>
+                        <span class="duration">⏱️ ${pose.duration}</span>
+                        <div class="pose-steps">
+                            <h5>How to Practice:</h5>
+                            <ol>
+                                ${pose.steps.map(step => `<li>${step}</li>`).join('')}
+                            </ol>
+                        </div>
+                        <div class="benefits">
+                            <h5>✓ Benefits:</h5>
+                            <p>${pose.benefits}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+
+            return html;
+        }
+    </script>
+</body>
+</html>
+
+

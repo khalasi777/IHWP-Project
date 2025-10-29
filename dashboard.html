@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IHWP - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h1 id="userName">Welcome to Your Dashboard</h1>
+                <p id="userEmail"></p>
+                <div class="dashboard-nav">
+                    <button class="nav-btn" onclick="showSection('overview')">Overview</button>
+                    <button class="nav-btn" onclick="showSection('assessment')">Assessment</button>
+                    <button class="nav-btn" onclick="showSection('profile')">Profile</button>
+                    <button class="nav-btn" onclick="showSection('activities')">Activities</button>
+                    <button class="nav-btn" onclick="showSection('tracking')">Tracking</button>
+                    <button class="nav-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <!-- Overview Section -->
+                <div id="overview-section" class="section">
+                    <div class="welcome-banner">
+                        <h2>Complete Your Profile to Get Started</h2>
+                        <p>Take our assessment to receive personalized recommendations based on Ayurvedic principles</p>
+                    </div>
+
+                    <h2 class="section-title">Your Dashboard</h2>
+                    <div class="grid">
+                        <div class="card" onclick="showSection('assessment')">
+                            <div class="card-icon">🧘</div>
+                            <h3>Prakruti Assessment</h3>
+                            <p>Discover your Dosha type (Vata, Pitta, or Kapha)</p>
+                        </div>
+                        <div class="card" onclick="showSection('profile')">
+                            <div class="card-icon">👤</div>
+                            <h3>Personal Details</h3>
+                            <p>Manage your health profile and preferences</p>
+                        </div>
+                        <div class="card" onclick="window.location.href='diet-chart.html'">
+                            <div class="card-icon">🍽️</div>
+                            <h3>Diet Chart</h3>
+                            <p>Personalized diet recommendations for physical & mental health</p>
+                        </div>
+                        <div class="card" onclick="window.location.href='yoga-routine.html'">
+                            <div class="card-icon">🧘</div>
+                            <h3>Yoga & Exercises</h3>
+                            <p>Personalized yoga routines based on your Dosha</p>
+                        </div>
+                        <div class="card" onclick="window.location.href='schedule.html'">
+                            <div class="card-icon">📅</div>
+                            <h3>Daily Schedule</h3>
+                            <p>Get your personalized daily routine</p>
+                        </div>
+                        <div class="card" onclick="showSection('tracking')">
+                            <div class="card-icon">📊</div>
+                            <h3>Progress Tracker</h3>
+                            <p>Monitor your wellness journey</p>
+                        </div>
+                    </div>
+
+                    <div id="dosha-summary" style="display: none;">
+                        <h2 class="section-title">Your Dosha Results</h2>
+                        <div id="dosha-display"></div>
+                    </div>
+                </div>
+
+                <!-- Assessment Section -->
+                <div id="assessment-section" class="section hidden">
+                    <h2 class="section-title">Prakruti (Dosha) Assessment</h2>
+                    <p>Answer the following questions to determine your Dosha type</p>
+                    <div id="assessment-container"></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar"></div>
+                    </div>
+                    <div id="assessment-questions"></div>
+                </div>
+
+                <!-- Profile Section -->
+                <div id="profile-section" class="section hidden">
+                    <h2 class="section-title">Your Profile</h2>
+                    <div class="card">
+                        <h3>Personal Details</h3>
+                        <div id="profile-content">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="profile-name" />
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="profile-email" />
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" id="profile-dob" />
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select id="profile-gender">
+                                    <option value="">Select</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activities Section -->
+                <div id="activities-section" class="section hidden">
+                    <h2 class="section-title">Your Activities</h2>
+                    <div class="activity-list" id="activities-list">
+                        <div class="activity-item">
+                            <span class="activity-name">🧘 Daily Yoga Routine</span>
+                            <button class="activity-btn" onclick="viewActivity('yoga')">View</button>
+                        </div>
+                        <div class="activity-item">
+                            <span class="activity-name">🏃 Exercise Schedule</span>
+                            <button class="activity-btn" onclick="viewActivity('exercise')">View</button>
+                        </div>
+                        <div class="activity-item">
+                            <span class="activity-name">📅 Daily Routine</span>
+                            <button class="activity-btn" onclick="viewActivity('routine')">View</button>
+                        </div>
+                        <div class="activity-item">
+                            <span class="activity-name">✅ To-Do & Reminders</span>
+                            <button class="activity-btn" onclick="viewActivity('todo')">View</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tracking Section -->
+                <div id="tracking-section" class="section hidden">
+                    <h2 class="section-title">Track Your Progress</h2>
+                    
+                    <div class="card">
+                        <h3>🍽️ Food Tracker</h3>
+                        <div class="tracking-form">
+                            <div class="form-group">
+                                <label>Food Item</label>
+                                <input type="text" id="food-item" placeholder="What did you eat?" />
+                            </div>
+                            <div class="form-group">
+                                <label>Meal Time</label>
+                                <input type="time" id="meal-time" />
+                            </div>
+                            <div class="form-group">
+                                <label>Rating</label>
+                                <div class="rating-stars" id="food-rating">
+                                    <span class="star" onclick="rateFood(1)">☆</span>
+                                    <span class="star" onclick="rateFood(2)">☆</span>
+                                    <span class="star" onclick="rateFood(3)">☆</span>
+                                    <span class="star" onclick="rateFood(4)">☆</span>
+                                    <span class="star" onclick="rateFood(5)">☆</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="saveFood()">Save Entry</button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <h3>📊 Progress Tracker</h3>
+                        <div class="form-group">
+                            <label>Select Period</label>
+                            <select id="tracking-period">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        <div id="progress-data"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+    <script src="assessment.js"></script>
+</body>
+</html>
+
+
